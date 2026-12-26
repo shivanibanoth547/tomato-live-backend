@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ENV: production
+      DATABASE_PATH: /data/tomato_live.db
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-replace-with-strong-32-char-secret-in-prod}
+      ENABLE_EVAL_HOOKS: ${ENABLE_EVAL_HOOKS:-true}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-whsec_aiopen_r2_test}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      BATCHING_ENABLED: "true"
+      RATE_LIMIT_ENABLED: "true"
+    volumes:
+      - tomato_data:/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  tomato_data:
